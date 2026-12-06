@@ -13,10 +13,36 @@ on:
 permissions:
   contents: write
 
+env:
+  VERSION: ${{ github.event.inputs.version || github.ref_name }}
+
 jobs:
-  build:
+  release:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    steps:
+      - name: Créer la release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.VERSION }}
+          name: ReviveOS ${{ env.VERSION }}
+          body: |
+            ISO live + installable de ReviveOS (Debian 13, XFCE, Wi-Fi, batterie, Thunar, Firefox).
+            - **amd64** : PC Intel/AMD.
+            - **arm64** : Mac Apple Silicon (M1/M2/M3/M4) dans une VM, et machines ARM.
+            Écrivez l'ISO sur une clé USB avec balenaEtcher ou Ventoy. Vérifiez l'intégrité avec le fichier `.sha256`.
+
+  build:
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
@@ -33,8 +59,7 @@ jobs:
       - name: Préparer les fichiers de la release
         id: prep
         run: |
-          VERSION="${{ github.event.inputs.version || github.ref_name }}"
-          ISO="ReviveOS-${VERSION}-amd64.iso"
+          ISO="ReviveOS-${VERSION}-${{ matrix.arch }}.iso"
           sudo mv ./*.iso "$ISO"
           sudo chown "$USER" "$ISO"
           sha256sum "$ISO" > "$ISO.sha256"
@@ -43,17 +68,12 @@ jobs:
           if [ "$SIZE" -ge 2147483648 ]; then
             echo "::error::ISO > 2 Go : limite des fichiers de release GitHub dépassée"; exit 1
           fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "iso=$ISO" >> "$GITHUB_OUTPUT"
 
-      - name: Publier dans les Releases
+      - name: Ajouter à la release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ steps.prep.outputs.version }}
-          name: ReviveOS ${{ steps.prep.outputs.version }}
-          body: |
-            ISO live + installable de ReviveOS (Debian 13, XFCE, Wi-Fi, batterie, Thunar, Firefox).
-            Écrivez-la sur une clé USB avec balenaEtcher ou Ventoy. Vérifiez l'intégrité avec le fichier `.sha256`.
+          tag_name: ${{ env.VERSION }}
           files: |
             ${{ steps.prep.outputs.iso }}
             ${{ steps.prep.outputs.iso }}.sha256
