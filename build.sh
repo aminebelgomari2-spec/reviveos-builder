@@ -1,5 +1,5 @@
 #!/bin/bash
-# Construit l'ISO ReviveOS. À lancer sur Debian/Ubuntu (ou dans une VM/conteneur), en root.
+# Construit l'ISO ReviveOS pour l'architecture de la machine (amd64 ou arm64). À lancer en root.
 set -euo pipefail
 
 if [ "$(id -u)" -ne 0 ]; then
@@ -8,9 +8,14 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 cd "$(dirname "$0")"
+ARCH="$(dpkg --print-architecture)"
 
 apt-get update
-apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools dosfstools
+if [ "$ARCH" = "amd64" ]; then
+  apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools dosfstools
+else
+  apt-get install -y live-build debootstrap squashfs-tools xorriso grub-efi-arm64-bin mtools dosfstools
+fi
 
 chmod +x auto/config config/hooks/live/*.hook.chroot
 lb clean --purge || true
@@ -19,5 +24,3 @@ lb build 2>&1 | tee build.log
 
 echo
 ls -lh ./*.iso
-echo "Écris l'ISO sur une clé USB :  sudo dd if=live-image-amd64.hybrid.iso of=/dev/sdX bs=4M status=progress conv=fsync"
-echo "(ou utilise balenaEtcher / Ventoy)"

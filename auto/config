@@ -1,17 +1,24 @@
 #!/bin/sh
 set -e
 
+ARCH="$(dpkg --print-architecture)"   # amd64 (PC) ou arm64 (Mac Apple Silicon, VM ARM)
+if [ "$ARCH" = "amd64" ]; then
+  BOOTLOADERS="grub-efi,syslinux"
+else
+  BOOTLOADERS="grub-efi"
+fi
+
 lb config noauto \
   --distribution trixie \
-  --architectures amd64 \
+  --architectures "$ARCH" \
   --archive-areas "main contrib non-free non-free-firmware" \
   --binary-images iso-hybrid \
-  --bootloaders "grub-efi,syslinux" \
+  --bootloaders "$BOOTLOADERS" \
   --debian-installer none \
   --apt-recommends false \
   --apt-indices false \
   --firmware-chroot true \
-  --linux-flavours amd64 \
+  --linux-flavours "$ARCH" \
   --security true \
   --updates true \
   --iso-application "ReviveOS" \

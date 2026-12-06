@@ -26,8 +26,6 @@ firmware-intel-graphics
 firmware-intel-misc
 firmware-sof-signed
 firmware-mediatek
-intel-microcode
-amd64-microcode
 wireless-regdb
 iw
 rfkill
@@ -41,7 +39,6 @@ xserver-xorg-input-libinput
 xserver-xorg-video-all
 mesa-vulkan-drivers
 libgl1-mesa-dri
-intel-media-va-driver
 mesa-va-drivers
 open-vm-tools
 spice-vdagent
@@ -117,7 +114,6 @@ blueman
 systemd-zram-generator
 earlyoom
 irqbalance
-thermald
 
 # --- Installation sur disque ---
 calamares
@@ -126,3 +122,11 @@ calamares-settings-debian
 # --- Interface ---
 xfce4-whiskermenu-plugin
 xfce4-clipman
+
+# --- Spécifique aux PC Intel/AMD ---
+#if ARCHITECTURES amd64
+intel-microcode
+amd64-microcode
+intel-media-va-driver
+thermald
+#endif
