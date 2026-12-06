@@ -1,7 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Changer le fond d'écran
-Comment=Choisir un autre fond d'écran (6 inclus, ou vos images)
-Exec=xfdesktop-settings
-Icon=preferences-desktop-wallpaper
-Categories=Settings;DesktopSettings;GTK;
