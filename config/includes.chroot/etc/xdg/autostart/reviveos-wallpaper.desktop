@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
 Name=ReviveOS fond d'écran par défaut
-Exec=/usr/local/bin/reviveos-wallpaper-init
+Exec=sh /usr/local/bin/reviveos-wallpaper-init
 OnlyShowIn=XFCE;
 NoDisplay=true
