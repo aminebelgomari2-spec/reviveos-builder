@@ -67,4 +67,3 @@ jobs:
 with open("build-iso.yml", "w", encoding="utf-8") as f:
     f.write(yml_content)
 
-print("Generated build-iso.yml successfully.")
