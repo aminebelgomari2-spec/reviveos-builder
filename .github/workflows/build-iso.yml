@@ -35,7 +35,7 @@ jobs:
         run: |
           VERSION="${{ github.event.inputs.version || github.ref_name }}"
           ISO="ReviveOS-${VERSION}-amd64.iso"
-          sudo mv live-image-amd64.hybrid.iso "$ISO"
+          sudo mv ./*.iso "$ISO"
           sudo chown "$USER" "$ISO"
           sha256sum "$ISO" > "$ISO.sha256"
           SIZE=$(stat -c %s "$ISO")
