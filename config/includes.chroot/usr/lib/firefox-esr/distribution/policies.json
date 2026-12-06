@@ -1,0 +1,14 @@
+{
+  "policies": {
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "OverrideFirstRunPage": "",
+    "DontCheckDefaultBrowser": true,
+    "Preferences": {
+      "gfx.webrender.all": true,
+      "media.ffmpeg.vaapi.enabled": true,
+      "browser.cache.disk.enable": false
+    }
+  }
+}
