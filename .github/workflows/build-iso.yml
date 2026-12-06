@@ -63,7 +63,6 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*
-"""
 
 with open("build-iso.yml", "w", encoding="utf-8") as f:
     f.write(yml_content)
