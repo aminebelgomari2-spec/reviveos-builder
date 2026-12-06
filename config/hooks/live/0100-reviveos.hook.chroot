@@ -40,3 +40,19 @@ EOF
 # Nettoyage pour une ISO plus petite
 apt-get clean
 rm -rf /var/lib/apt/lists/* /usr/share/doc/* /usr/share/man/* /var/cache/apt/*
+
+# Utilisateur live explicite : user / live (connexion automatique)
+getent passwd user >/dev/null || useradd -m -s /bin/bash user
+echo 'user:live' | chpasswd
+for g in sudo audio video plugdev netdev cdrom dip bluetooth lpadmin; do
+  getent group "$g" >/dev/null && usermod -aG "$g" user || true
+done
+echo 'user ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/reviveos
+chmod 440 /etc/sudoers.d/reviveos
+mkdir -p /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/50-reviveos-autologin.conf <<'EOF'
+[Seat:*]
+autologin-user=user
+autologin-user-timeout=0
+autologin-session=xfce
+EOF
