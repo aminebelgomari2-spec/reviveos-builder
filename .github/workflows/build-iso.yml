@@ -29,6 +29,7 @@ jobs:
             BazaarOS — Debian 13 Trixie, XFCE macOS-inspired desktop.
             - amd64: Intel/AMD PCs
             - arm64: ARM64 computers and Apple Silicon in a compatible virtual machine
+            ISO files are also available as GitHub Actions artifacts.
             Verify downloads with the supplied SHA256 checksum.
 
   build:
@@ -56,21 +57,40 @@ jobs:
         run: |
           docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie bash ./build.sh
 
-      - name: Prepare release files
+      - name: Prepare ISO and checksum
         id: prep
         run: |
           ISO="BazaarOS-${VERSION}-${{ matrix.arch }}.iso"
           sudo mv ./*.iso "$ISO"
           sudo chown "$USER" "$ISO"
           sha256sum "$ISO" > "$ISO.sha256"
-          SIZE=$(stat -c %s "$ISO")
-          echo "Size: $SIZE bytes"
-          if [ "$SIZE" -ge 2147483648 ]; then
-            echo "::error::ISO exceeds GitHub's 2 GiB release asset limit"; exit 1
-          fi
           echo "iso=$ISO" >> "$GITHUB_OUTPUT"
+          echo "ISO prête : $ISO ($(stat -c %s "$ISO") bytes)"
 
-      - name: Upload ISO and checksum
+      # Upload to Actions before attempting the GitHub Release upload.
+      # This keeps the ISO downloadable even when it exceeds the 2 GiB
+      # per-asset limit imposed by GitHub Releases.
+      - name: Upload ISO as GitHub Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BazaarOS-${{ env.VERSION }}-${{ matrix.arch }}
+          path: |
+            ${{ steps.prep.outputs.iso }}
+            ${{ steps.prep.outputs.iso }}.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 30
+
+      - name: Check GitHub Release asset size
+        run: |
+          SIZE=$(stat -c %s "${{ steps.prep.outputs.iso }}")
+          if [ "$SIZE" -ge 2147483648 ]; then
+            echo "::warning::ISO exceeds GitHub's 2 GiB release asset limit. It is still available in Actions artifacts."
+            exit 0
+          fi
+
+      - name: Upload ISO and checksum to Release
+        if: ${{ steps.prep.outputs.iso != '' }}
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.VERSION }}
