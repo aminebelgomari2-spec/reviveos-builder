@@ -67,9 +67,6 @@ jobs:
           echo "iso=$ISO" >> "$GITHUB_OUTPUT"
           echo "ISO prête : $ISO ($(stat -c %s "$ISO") bytes)"
 
-      # Upload to Actions before attempting the GitHub Release upload.
-      # This keeps the ISO downloadable even when it exceeds the 2 GiB
-      # per-asset limit imposed by GitHub Releases.
       - name: Upload ISO as GitHub Actions artifact
         uses: actions/upload-artifact@v4
         with:
@@ -82,15 +79,18 @@ jobs:
           retention-days: 30
 
       - name: Check GitHub Release asset size
+        id: release_size
         run: |
           SIZE=$(stat -c %s "${{ steps.prep.outputs.iso }}")
           if [ "$SIZE" -ge 2147483648 ]; then
             echo "::warning::ISO exceeds GitHub's 2 GiB release asset limit. It is still available in Actions artifacts."
-            exit 0
+            echo "upload=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "upload=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Upload ISO and checksum to Release
-        if: ${{ steps.prep.outputs.iso != '' }}
+        if: steps.release_size.outputs.upload == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.VERSION }}
