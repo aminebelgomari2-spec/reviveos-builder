@@ -1,29 +1,3 @@
 #!/bin/sh
+# La configuration live-build est fournie par build.sh selon l'architecture choisie.
 set -e
-
-ARCH="$(dpkg --print-architecture)"   # amd64 (PC) ou arm64 (Mac Apple Silicon, VM ARM)
-if [ "$ARCH" = "amd64" ]; then
-  BOOTLOADERS="grub-efi,syslinux"
-else
-  BOOTLOADERS="grub-efi"
-fi
-
-lb config noauto \
-  --distribution trixie \
-  --architectures "$ARCH" \
-  --archive-areas "main contrib non-free non-free-firmware" \
-  --binary-images iso-hybrid \
-  --bootloaders "$BOOTLOADERS" \
-  --debian-installer none \
-  --apt-recommends false \
-  --apt-indices false \
-  --firmware-chroot true \
-  --linux-flavours "$ARCH" \
-  --security true \
-  --updates true \
-  --iso-application "ReviveOS" \
-  --iso-volume "ReviveOS" \
-  --image-name "reviveos" \
-  --bootappend-live "boot=live components hostname=reviveos quiet splash nowatchdog locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris" \
-  --chroot-squashfs-compression-type zstd \
-  "${@}"

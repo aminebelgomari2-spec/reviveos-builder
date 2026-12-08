@@ -1,0 +1,38 @@
+# Bureau
+xfce4
+xfce4-goodies
+lightdm
+lightdm-gtk-greeter
+plank
+# Apparence
+arc-theme
+papirus-icon-theme
+fonts-inter
+fonts-noto
+# Applications
+firefox-esr
+vlc
+gimp
+libreoffice
+thunar-archive-plugin
+file-roller
+evince
+mousepad
+# Logiciels et réseau
+gnome-software
+gnome-software-plugin-flatpak
+flatpak
+packagekit
+synaptic
+network-manager
+network-manager-gnome
+sudo
+curl
+wget
+git
+htop
+btop
+zram-tools
+firmware-linux
+firmware-linux-nonfree
+firmware-misc-nonfree

@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+if id user >/dev/null 2>&1; then
+  install -d -o user -g user /home/user/.config/autostart
+  cat > /home/user/.config/autostart/plank.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Plank Dock
+Exec=plank
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+EOF
+  chown -R user:user /home/user/.config
+fi
+printf '%s\n' 'NAME="BazaarOS"' 'PRETTY_NAME="BazaarOS (Debian 13 Trixie)"' 'ID=bazaaros' 'ID_LIKE=debian' > /etc/os-release

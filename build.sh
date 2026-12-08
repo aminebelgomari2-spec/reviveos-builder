@@ -1,26 +1,13 @@
-#!/bin/bash
-# Construit l'ISO ReviveOS pour l'architecture de la machine (amd64 ou arm64). À lancer en root.
-set -euo pipefail
-
-if [ "$(id -u)" -ne 0 ]; then
-  echo "Lance ce script en root : sudo ./build.sh" >&2
-  exit 1
-fi
-
+#!/usr/bin/env bash
+set -Eeuo pipefail
+ARCH="${1:-amd64}"
+case "$ARCH" in amd64|arm64) ;; *) echo 'Usage: ./build.sh [amd64|arm64]' >&2; exit 2 ;; esac
+if [[ "$EUID" -ne 0 ]]; then echo 'Lance ce script avec sudo.' >&2; exit 1; fi
 cd "$(dirname "$0")"
-ARCH="$(dpkg --print-architecture)"
-
-apt-get update
-if [ "$ARCH" = "amd64" ]; then
-  apt-get install -y live-build debootstrap squashfs-tools xorriso grub-pc-bin grub-efi-amd64-bin mtools dosfstools
-else
-  apt-get install -y live-build debootstrap squashfs-tools xorriso grub-efi-arm64-bin mtools dosfstools
-fi
-
-chmod +x auto/config config/hooks/live/*.hook.chroot
+export DEBIAN_FRONTEND=noninteractive
 lb clean --purge || true
-./auto/config
-lb build 2>&1 | tee build.log
-
-echo
-ls -lh ./*.iso
+lb config --mode debian --distribution trixie --architectures "$ARCH" --binary-images iso-hybrid --archive-areas 'main contrib non-free non-free-firmware' --apt-recommends true --debian-installer false --iso-application BazaarOS --iso-publisher 'BazaarOS Community' --iso-volume BAZAAROS --bootappend-live 'boot=live components username=user hostname=bazaaros locales=en_US.UTF-8 keyboard-layouts=us'
+lb build
+ISO="$(find . -maxdepth 1 -type f -name '*.iso' -print -quit)"
+test -n "$ISO" || { echo 'ISO introuvable après compilation.' >&2; exit 1; }
+echo "ISO générée : $ISO"

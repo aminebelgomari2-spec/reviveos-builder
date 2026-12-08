@@ -1,9 +1,0 @@
-display_icon=true
-display_percentage=true
-display_label=false
-display_power=false
-display_bar=false
-tooltip_display_percentage=true
-tooltip_display_time=true
-low_percentage=20
-critical_percentage=10
