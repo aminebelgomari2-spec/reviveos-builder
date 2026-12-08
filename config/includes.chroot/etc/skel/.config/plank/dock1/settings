@@ -1,0 +1,15 @@
+[PlankDockPreferences]
+DockItems=
+IconSize=48
+ZoomEnabled=true
+ZoomPercent=150
+TooltipsEnabled=true
+LockItems=false
+PressureReveal=false
+ShowDockItem=true
+Theme=Gtk+
+Position=3
+Alignment=3
+HideMode=1
+Offset=0
+Monitor=0
