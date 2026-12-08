@@ -1,34 +1,29 @@
 #!/bin/sh
-# Configuration Live Build centralisée pour BazaarOS.
-set -eu
+set -e
 
-ARCH="${BAZAAROS_ARCH:-amd64}"
-case "$ARCH" in
-  amd64|arm64) ;;
-  *) echo "Architecture invalide : $ARCH" >&2; exit 2 ;;
-esac
+ARCH="$(dpkg --print-architecture)"
+if [ "$ARCH" = "amd64" ]; then
+  BOOTLOADERS="grub-efi,syslinux"
+else
+  BOOTLOADERS="grub-efi"
+fi
 
-# "noauto" évite que Live Build relance ce même script en boucle.
 lb config noauto \
-  --mode debian \
   --distribution trixie \
-  --parent-distribution trixie \
   --architectures "$ARCH" \
+  --archive-areas "main contrib non-free non-free-firmware" \
   --binary-images iso-hybrid \
-  --archive-areas 'main contrib non-free non-free-firmware' \
-  --mirror-bootstrap 'https://deb.debian.org/debian' \
-  --mirror-chroot 'https://deb.debian.org/debian' \
-  --mirror-chroot-security 'https://security.debian.org/debian-security' \
-  --mirror-binary 'https://deb.debian.org/debian' \
-  --mirror-binary-security 'https://security.debian.org/debian-security' \
-  --parent-mirror-bootstrap 'https://deb.debian.org/debian' \
-  --parent-mirror-chroot 'https://deb.debian.org/debian' \
-  --parent-mirror-chroot-security 'https://security.debian.org/debian-security' \
-  --parent-mirror-binary 'https://deb.debian.org/debian' \
-  --parent-mirror-binary-security 'https://security.debian.org/debian-security' \
-  --apt-recommends true \
-  --debian-installer false \
-  --iso-application 'BazaarOS' \
-  --iso-publisher 'BazaarOS Community' \
-  --iso-volume 'BAZAAROS' \
-  --bootappend-live 'boot=live components username=user hostname=bazaaros locales=en_US.UTF-8 keyboard-layouts=us'
+  --bootloaders "$BOOTLOADERS" \
+  --debian-installer none \
+  --apt-recommends false \
+  --apt-indices false \
+  --firmware-chroot true \
+  --linux-flavours "$ARCH" \
+  --security true \
+  --updates true \
+  --iso-application "BazaarOS" \
+  --iso-volume "BAZAAROS" \
+  --image-name "bazaaros" \
+  --bootappend-live "boot=live components hostname=bazaaros quiet splash nowatchdog locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris" \
+  --chroot-squashfs-compression-type zstd \
+  "${@}"

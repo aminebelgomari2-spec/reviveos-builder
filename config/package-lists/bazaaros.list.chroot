@@ -1,38 +1,133 @@
-# Bureau
-xfce4
-xfce4-goodies
-lightdm
-lightdm-gtk-greeter
-plank
-# Apparence
-arc-theme
-papirus-icon-theme
-fonts-inter
-fonts-noto
-# Applications
-firefox-esr
-vlc
-gimp
-libreoffice
-thunar-archive-plugin
-file-roller
-evince
-mousepad
-# Logiciels et réseau
-gnome-software
-gnome-software-plugin-flatpak
-flatpak
-packagekit
-synaptic
-network-manager
-network-manager-gnome
+# Base live system
+live-boot
+live-config
+live-config-systemd
 sudo
-curl
-wget
-git
-htop
-btop
-zram-tools
+adduser
+locales
+console-setup
+keyboard-configuration
+xdg-user-dirs
+dbus-user-session
+polkitd
+pkexec
+lxpolkit
+systemd-timesyncd
+
+# Kernel firmware and hardware support
 firmware-linux
 firmware-linux-nonfree
 firmware-misc-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-amd-graphics
+firmware-intel-graphics
+firmware-intel-misc
+firmware-sof-signed
+firmware-mediatek
+wireless-regdb
+iw
+rfkill
+usb-modeswitch
+pciutils
+usbutils
+
+# Graphics
+xorg
+xserver-xorg-input-libinput
+xserver-xorg-video-all
+mesa-vulkan-drivers
+libgl1-mesa-dri
+mesa-va-drivers
+open-vm-tools
+spice-vdagent
+
+# XFCE desktop and macOS-inspired styling
+lightdm
+lightdm-gtk-greeter
+xfce4-session
+xfce4-panel
+xfce4-settings
+xfdesktop4
+xfwm4
+xfce4-terminal
+xfce4-notifyd
+xfce4-appfinder
+xfce4-taskmanager
+xfce4-screenshooter
+mousepad
+ristretto
+file-roller
+arc-theme
+papirus-icon-theme
+plank
+fonts-noto-core
+fonts-noto-color-emoji
+fonts-dejavu-core
+
+# Network and Wi-Fi
+network-manager
+network-manager-gnome
+network-manager-openvpn-gnome
+modemmanager
+wpasupplicant
+avahi-daemon
+libnss-mdns
+
+# Power and battery
+xfce4-power-manager
+xfce4-power-manager-plugins
+xfce4-battery-plugin
+upower
+tlp
+acpid
+
+# Files, disks and USB
+thunar
+thunar-volman
+thunar-archive-plugin
+gvfs
+gvfs-backends
+gvfs-fuse
+udisks2
+ntfs-3g
+exfatprogs
+dosfstools
+
+# Browser
+firefox-esr
+firefox-esr-l10n-fr
+
+# Audio
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+pavucontrol
+xfce4-pulseaudio-plugin
+
+# Bluetooth
+bluez
+blueman
+
+# Performance
+systemd-zram-generator
+earlyoom
+irqbalance
+
+# Installer
+calamares
+calamares-settings-debian
+
+# Panel plugins
+xfce4-whiskermenu-plugin
+xfce4-clipman
+
+#if ARCHITECTURES amd64
+intel-microcode
+amd64-microcode
+intel-media-va-driver
+thermald
+#endif

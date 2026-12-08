@@ -1,0 +1,7 @@
+*.iso
+build.log
+chroot/
+binary/
+cache/
+.build/
+live-image-*

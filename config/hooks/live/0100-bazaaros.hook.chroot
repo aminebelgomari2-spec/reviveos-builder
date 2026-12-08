@@ -1,15 +1,56 @@
 #!/bin/sh
 set -e
-if id user >/dev/null 2>&1; then
-  install -d -o user -g user /home/user/.config/autostart
-  cat > /home/user/.config/autostart/plank.desktop <<'EOF'
-[Desktop Entry]
-Type=Application
-Name=Plank Dock
-Exec=plank
-OnlyShowIn=XFCE;
-X-GNOME-Autostart-enabled=true
+
+systemctl enable NetworkManager lightdm tlp bluetooth earlyoom irqbalance thermald acpid 2>/dev/null || true
+systemctl disable NetworkManager-wait-online.service 2>/dev/null || true
+systemctl mask NetworkManager-wait-online.service 2>/dev/null || true
+systemctl disable apt-daily.timer apt-daily-upgrade.timer 2>/dev/null || true
+
+mkdir -p /etc/NetworkManager/conf.d
+cat > /etc/NetworkManager/conf.d/10-bazaaros.conf <<'EOF'
+[main]
+dns=default
+[device]
+wifi.scan-rand-mac-address=no
+[connection]
+wifi.powersave=2
 EOF
-  chown -R user:user /home/user/.config
-fi
-printf '%s\n' 'NAME="BazaarOS"' 'PRETTY_NAME="BazaarOS (Debian 13 Trixie)"' 'ID=bazaaros' 'ID_LIKE=debian' > /etc/os-release
+
+sed -i 's/^# *fr_FR.UTF-8/fr_FR.UTF-8/' /etc/locale.gen 2>/dev/null || true
+locale-gen || true
+echo 'LANG=fr_FR.UTF-8' > /etc/default/locale
+
+update-alternatives --set x-www-browser /usr/bin/firefox-esr 2>/dev/null || true
+update-alternatives --set gnome-www-browser /usr/bin/firefox-esr 2>/dev/null || true
+mkdir -p /etc/xdg
+cat > /etc/xdg/mimeapps.list <<'EOF'
+[Default Applications]
+inode/directory=thunar.desktop
+x-scheme-handler/http=firefox-esr.desktop
+x-scheme-handler/https=firefox-esr.desktop
+text/html=firefox-esr.desktop
+EOF
+
+getent passwd user >/dev/null || useradd -m -s /bin/bash user
+echo 'user:live' | chpasswd
+for g in sudo audio video plugdev netdev cdrom dip bluetooth lpadmin; do
+  getent group "$g" >/dev/null && usermod -aG "$g" user || true
+done
+echo 'user ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/bazaaros
+chmod 440 /etc/sudoers.d/bazaaros
+
+mkdir -p /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/50-bazaaros-autologin.conf <<'EOF'
+[Seat:*]
+autologin-user=user
+autologin-user-timeout=0
+autologin-session=xfce
+EOF
+
+sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="BazaarOS (Debian 13)"/' /etc/os-release 2>/dev/null || true
+for f in $(grep -rl 'Install Debian' /usr/share/applications /etc/skel 2>/dev/null); do
+  sed -i 's/Install Debian/Installer BazaarOS/g' "$f"
+done
+
+apt-get clean
+rm -rf /var/lib/apt/lists/* /usr/share/doc/* /usr/share/man/* /var/cache/apt/*

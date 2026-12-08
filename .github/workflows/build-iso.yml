@@ -1,76 +1,79 @@
-name: Build BazaarOS ISO
+name: Build BazaarOS
 
 on:
   push:
-    tags: ["v*"]
+    tags: ['v*']
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version à publier (ex: v1.0.1)"
+        required: true
+        default: "v1.0.1"
 
 permissions:
   contents: write
 
+env:
+  VERSION: ${{ github.event.inputs.version || github.ref_name }}
+
 jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.VERSION }}
+          name: BazaarOS ${{ env.VERSION }}
+          body: |
+            BazaarOS — Debian 13 Trixie, XFCE macOS-inspired desktop.
+            - amd64: Intel/AMD PCs
+            - arm64: ARM64 computers and Apple Silicon in a compatible virtual machine
+            Verify downloads with the supplied SHA256 checksum.
+
   build:
+    needs: release
     strategy:
       fail-fast: false
       matrix:
         include:
           - arch: amd64
-            runner: ubuntu-24.04
+            runner: ubuntu-latest
           - arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
-    container:
-      image: debian:trixie
+    timeout-minutes: 180
     steps:
-      - name: Install build tools in clean Debian environment
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends \
-            ca-certificates git live-build debootstrap squashfs-tools xorriso \
-            dosfstools mtools isolinux syslinux-common
-          if [ "${{ matrix.arch }}" = "amd64" ]; then
-            apt-get install -y grub-pc-bin grub-efi-amd64-bin
-          else
-            apt-get install -y grub-efi-arm64-bin
-          fi
       - uses: actions/checkout@v4
-      - name: Verify clean Debian build environment
-        run: |
-          . /etc/os-release
-          echo "Container: $PRETTY_NAME"
-          test "$ID" = debian
-          test "$VERSION_CODENAME" = trixie
-          ! grep -RniE 'archive\.ubuntu\.com|ports\.ubuntu\.com|precise' /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null
-      - name: Build ISO
-        run: |
-          chmod +x build.sh
-          ./build.sh "${{ matrix.arch }}"
-      - name: Prepare checksum
-        run: |
-          mkdir -p release
-          ISO="$(find . -maxdepth 2 -type f -name '*.iso' -print -quit)"
-          test -n "$ISO"
-          cp "$ISO" "release/BazaarOS-${{ matrix.arch }}.iso"
-          cd release
-          sha256sum "BazaarOS-${{ matrix.arch }}.iso" > "BazaarOS-${{ matrix.arch }}.iso.sha256"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: BazaarOS-${{ matrix.arch }}
-          path: release/*
-          if-no-files-found: error
-          retention-days: 7
 
-  release:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/download-artifact@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force
+          df -h /
+
+      - name: Build ISO in clean Debian Trixie container
+        run: |
+          docker run --rm --privileged -v "$PWD":/work -w /work debian:trixie bash ./build.sh
+
+      - name: Prepare release files
+        id: prep
+        run: |
+          ISO="BazaarOS-${VERSION}-${{ matrix.arch }}.iso"
+          sudo mv ./*.iso "$ISO"
+          sudo chown "$USER" "$ISO"
+          sha256sum "$ISO" > "$ISO.sha256"
+          SIZE=$(stat -c %s "$ISO")
+          echo "Size: $SIZE bytes"
+          if [ "$SIZE" -ge 2147483648 ]; then
+            echo "::error::ISO exceeds GitHub's 2 GiB release asset limit"; exit 1
+          fi
+          echo "iso=$ISO" >> "$GITHUB_OUTPUT"
+
+      - name: Upload ISO and checksum
+        uses: softprops/action-gh-release@v2
         with:
-          pattern: BazaarOS-*
-          path: release
-          merge-multiple: true
-      - name: Publish release assets
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/* --repo "$GITHUB_REPOSITORY" --title "BazaarOS $GITHUB_REF_NAME" --generate-notes
+          tag_name: ${{ env.VERSION }}
+          files: |
+            ${{ steps.prep.outputs.iso }}
+            ${{ steps.prep.outputs.iso }}.sha256
