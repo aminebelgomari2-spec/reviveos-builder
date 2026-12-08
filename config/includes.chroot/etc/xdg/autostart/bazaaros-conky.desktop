@@ -1,6 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=BazaarOS Desktop Widgets
-Exec=conky -c /etc/skel/.config/conky/bazaaros.conf
-OnlyShowIn=XFCE;
-X-GNOME-Autostart-enabled=true
