@@ -19,23 +19,32 @@ jobs:
           - arch: arm64
             runner: ubuntu-24.04-arm
     runs-on: ${{ matrix.runner }}
+    container:
+      image: debian:trixie
     steps:
-      - uses: actions/checkout@v4
-      - name: Install common build dependencies
+      - name: Install build tools in clean Debian environment
         run: |
-          sudo apt-get update
-          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso dosfstools mtools isolinux syslinux-common
-      - name: Install architecture-specific GRUB packages
-        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates git live-build debootstrap squashfs-tools xorriso \
+            dosfstools mtools isolinux syslinux-common
           if [ "${{ matrix.arch }}" = "amd64" ]; then
-            sudo apt-get install -y grub-pc-bin grub-efi-amd64-bin
+            apt-get install -y grub-pc-bin grub-efi-amd64-bin
           else
-            sudo apt-get install -y grub-efi-arm64-bin
+            apt-get install -y grub-efi-arm64-bin
           fi
+      - uses: actions/checkout@v4
+      - name: Verify clean Debian build environment
+        run: |
+          . /etc/os-release
+          echo "Container: $PRETTY_NAME"
+          test "$ID" = debian
+          test "$VERSION_CODENAME" = trixie
+          ! grep -RniE 'archive\.ubuntu\.com|ports\.ubuntu\.com|precise' /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null
       - name: Build ISO
         run: |
           chmod +x build.sh
-          sudo ./build.sh "${{ matrix.arch }}"
+          ./build.sh "${{ matrix.arch }}"
       - name: Prepare checksum
         run: |
           mkdir -p release
