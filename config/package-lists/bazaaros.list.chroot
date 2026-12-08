@@ -13,6 +13,7 @@ polkitd
 pkexec
 lxpolkit
 systemd-timesyncd
+desktop-file-utils
 
 # Kernel firmware and hardware support
 firmware-linux
@@ -44,7 +45,7 @@ mesa-va-drivers
 open-vm-tools
 spice-vdagent
 
-# XFCE desktop and macOS-inspired styling
+# Desktop and macOS-inspired interface
 lightdm
 lightdm-gtk-greeter
 xfce4-session
@@ -57,15 +58,20 @@ xfce4-notifyd
 xfce4-appfinder
 xfce4-taskmanager
 xfce4-screenshooter
+xfce4-appmenu-plugin
 mousepad
 ristretto
 file-roller
 arc-theme
 papirus-icon-theme
 plank
+conky-all
 fonts-noto-core
 fonts-noto-color-emoji
 fonts-dejavu-core
+
+# Flatpak and Bazaar app store
+flatpak
 
 # Network and Wi-Fi
 network-manager

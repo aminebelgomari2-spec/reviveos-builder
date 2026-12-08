@@ -47,6 +47,11 @@ autologin-user-timeout=0
 autologin-session=xfce
 EOF
 
+# Add Flathub and install Bazaar system-wide in the image.
+flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --system --noninteractive -y flathub io.github.kolunmi.Bazaar
+update-desktop-database /usr/share/applications 2>/dev/null || true
+
 sed -i 's/^PRETTY_NAME=.*/PRETTY_NAME="BazaarOS (Debian 13)"/' /etc/os-release 2>/dev/null || true
 for f in $(grep -rl 'Install Debian' /usr/share/applications /etc/skel 2>/dev/null); do
   sed -i 's/Install Debian/Installer BazaarOS/g' "$f"
